@@ -18,7 +18,7 @@ class DatabaseSeeder extends Seeder
             throw new \RuntimeException('Defina SENHA_ADMIN_SEMEADURA no arquivo .env antes de executar os seeders.');
         }
 
-        User::updateOrCreate(['email' => 'admin@arenasociety'], ['name' => 'Administrador Arena', 'password' => Hash::make($senha)]);
+        User::updateOrCreate(['email' => 'admin@arenasociety.com'], ['name' => 'Administrador Arena', 'password' => Hash::make($senha)]);
         Time::firstOrCreate(['telefone' => '11999990000'], ['nome' => 'Society da Vila', 'categoria' => 'Adulto', 'nome_capitao' => 'Capitão Exemplo']);
         foreach ([['Locação de quadra (1h)', 'servico', 'Quadra', '120.00', 60], ['Arbitragem', 'servico', 'Serviço', '80.00', null], ['Aluguel de coletes', 'produto', 'Equipamento', '20.00', null], ['Bola society', 'produto', 'Equipamento', '15.00', null], ['Bebidas', 'produto', 'Bebidas', '35.00', null], ['Kit churrasqueira', 'produto', 'Churrasqueira', '90.00', null]] as [$nome, $tipo, $categoria, $preco, $duracao]) {
             Produto::firstOrCreate(['nome' => $nome], ['descricao' => 'Disponível para adicionar à reserva.', 'tipo' => $tipo, 'categoria' => $categoria, 'preco' => $preco, 'ativo' => true, 'duracao_minutos' => $duracao, 'estoque' => $tipo === 'produto' ? 30 : null]);

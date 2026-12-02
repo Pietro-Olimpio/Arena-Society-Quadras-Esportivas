@@ -14,7 +14,10 @@ Route::middleware('auth')->group(function () {
     Route::get('/', [PainelController::class, 'index'])->name('painel');
     Route::post('/logout', [SessionController::class, 'destroy'])->name('logout');
     Route::post('/reservas', [PainelController::class, 'cadastrarAgendamento'])->name('painel.agendamentos.store');
+    Route::get('/reservas/{agendamento}/editar', [PainelController::class, 'editarAgendamento'])->name('painel.agendamentos.edit');
+    Route::put('/reservas/{agendamento}', [PainelController::class, 'atualizarAgendamento'])->name('painel.agendamentos.update');
     Route::patch('/reservas/{agendamento}/status', [PainelController::class, 'atualizarStatusAgendamento'])->name('painel.agendamentos.status');
+    Route::delete('/reservas/{agendamento}', [PainelController::class, 'excluirAgendamento'])->name('painel.agendamentos.delete');
     Route::post('/times', [PainelController::class, 'cadastrarTime'])->name('painel.times.store');
     Route::put('/times/{time}', [PainelController::class, 'atualizarTime'])->name('painel.times.update');
     Route::delete('/times/{time}', [PainelController::class, 'excluirTime'])->name('painel.times.delete');

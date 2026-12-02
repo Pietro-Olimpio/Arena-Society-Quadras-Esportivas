@@ -25,7 +25,7 @@ composer install
 cp .env.example .env
 ```
 
-No Windows PowerShell, use `Copy-Item .env.example .env` no lugar de `cp`. Configure `DB_DATABASE`, `DB_USERNAME`, `DB_PASSWORD` e `SENHA_ADMIN_SEMEADURA` no `.env` local. Use uma senha sua para o usuário local de demonstração; o seeder não contém senha padrão. Em seguida:
+No Windows PowerShell, use `Copy-Item .env.example .env` no lugar de `cp`. Configure `DB_DATABASE`, `DB_USERNAME` e `DB_PASSWORD` no `.env` local. A senha de demonstração é `admin102030`; altere `SENHA_ADMIN_SEMEADURA` antes de usar o sistema fora do ambiente local. Em seguida:
 
 ```bash
 php artisan key:generate
@@ -33,11 +33,11 @@ php artisan migrate:fresh --seed
 php artisan serve
 ```
 
-Acesse `http://127.0.0.1:8000`. O seeder cria o usuário local `admin@arenasociety` usando a senha definida em `SENHA_ADMIN_SEMEADURA`. Não compartilhe nem publique essa senha.
+Acesse `http://127.0.0.1:8000`. O seeder cria o usuário local `admin@arenasociety.com` usando a senha configurada em `SENHA_ADMIN_SEMEADURA` (por padrão, `admin102030`).
 
 ## Interface Web
 
-O painel Blade (`/login` e `/`) permite entrar com a conta administrativa, cadastrar, editar, pesquisar e excluir times e itens do catálogo, filtrar catálogo, criar agendamentos e cancelar agendamentos. Formulários usam CSRF, validação via Form Requests e saída Blade escapada. O painel exige sessão autenticada.
+O painel Blade (`/login` e `/`) permite entrar com a conta administrativa, cadastrar, editar, pesquisar e excluir times e itens do catálogo, filtrar catálogo, criar, editar e cancelar reservas. A edição permite alterar time, quadra, data, horário, duração, status, extras e observações, recalculando total e estoque. Cancelar remove a reserva e devolve os itens de estoque. Formulários usam CSRF, validação via Form Requests e saída Blade escapada. O painel exige sessão autenticada.
 
 ## API
 
@@ -61,7 +61,7 @@ Login:
 
 ```json
 POST /api/login
-{"email":"admin@arenasociety.local","password":"SUA_SENHA_LOCAL"}
+{"email":"admin@arenasociety.com","password":"SUA_SENHA_LOCAL"}
 ```
 
 Reserva com bola e arbitragem (IDs disponíveis em `GET /api/produtos`):

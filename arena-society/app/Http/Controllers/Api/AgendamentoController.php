@@ -27,9 +27,11 @@ class AgendamentoController extends Controller
     public function store(SalvarAgendamentoRequest $r)
     {
         $data = $r->validated();
-        $agendamento = DB::transaction(function () use ($data) {
+        $duracaoHoras = (int) $data['duracao_horas'];
+
+        $agendamento = DB::transaction(function () use ($data, $duracaoHoras) {
             $start = Carbon::parse($data['inicio_em']);
-            $end = $start->copy()->addHours($data['duracao_horas']);
+            $end = $start->copy()->addHours($duracaoHoras);
             if (DB::getDriverName() === 'pgsql') {
                 DB::select('SELECT pg_advisory_xact_lock(hashtext(?))', [$data['quadra']]);
             }
@@ -40,14 +42,14 @@ class AgendamentoController extends Controller
                     throw ValidationException::withMessages(['inicio_em' => 'A quadra já está reservada nesse intervalo.']);
                 }
             }
-            $agendamento = Agendamento::create(['time_id' => $data['time_id'], 'quadra' => $data['quadra'], 'inicio_em' => $start, 'duracao_horas' => $data['duracao_horas'], 'status' => 'pendente', 'observacoes' => $data['observacoes'] ?? null, 'total' => 0]);
+            $agendamento = Agendamento::create(['time_id' => $data['time_id'], 'quadra' => $data['quadra'], 'inicio_em' => $start, 'duracao_horas' => $duracaoHoras, 'status' => 'pendente', 'observacoes' => $data['observacoes'] ?? null, 'total' => 0]);
             $itens = [];
             $locacaoQuadra = Produto::where('ativo', true)->where('categoria', 'Quadra')->where('tipo', 'servico')->first();
             if (! $locacaoQuadra) {
                 throw ValidationException::withMessages(['quadra' => 'A locação de quadra não está cadastrada no catálogo.']);
             }
-            $itens[$locacaoQuadra->id] = ['quantidade' => $data['duracao_horas'], 'preco_unitario' => $locacaoQuadra->preco];
-            $total = (float) $locacaoQuadra->preco * $data['duracao_horas'];
+            $itens[$locacaoQuadra->id] = ['quantidade' => $duracaoHoras, 'preco_unitario' => $locacaoQuadra->preco];
+            $total = (float) $locacaoQuadra->preco * $duracaoHoras;
             foreach ($data['itens'] ?? [] as $item) {
                 $produto = Produto::where('ativo', true)->findOrFail($item['produto_id']);
                 if ($produto->id === $locacaoQuadra->id) {
